@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Register Form Layout</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 600px; /* Increased height for better form visibility */
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* The sliding block that moves from right to left */
+        .sliding-block {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            right: 0;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sliding-block-content {
+            max-width: 300px;
+        }
+        
+        .sliding-block h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .sliding-block p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .sliding-block-btn {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .sliding-block-btn:hover {
+            background: white;
+            color: #4e54c8;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Forms positioned on both sides */
+        .form-container {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* Changed to flex-start for better scrolling */
+            align-items: center;
+            padding: 30px 40px;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2;
+            overflow-y: auto; /* Added scrolling for forms */
+        }
+        
+        .register-container {
+            left: 0;
+            background: white;
+        }
+        
+        .login-container {
+            right: 0;
+            background: white;
+        }
+        
+        /* When active, the sliding block moves left to reveal the login form */
+        .container.active .sliding-block {
+            right: 50%;
+        }
+        
+        /* Form styling */
+        .form {
+            width: 100%;
+            max-width: 320px;
+            padding: 10px 0;
+        }
+        
+        .form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4e54c8;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            padding-left: 5px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #f9f9f9;
+        }
+        
+        .form-group input:focus {
+            border-color: #4e54c8;
+            box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.2);
+            background: white;
+        }
+        
+        .form-group i {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            color: #999;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+        
+        .form-group input:focus + i {
+            color: #4e54c8;
+            transform: scale(1.2);
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.4s ease;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(78, 84, 200, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .facebook {
+            background: #3b5998;
+        }
+        
+        .google {
+            background: #dd4b39;
+        }
+        
+        .twitter {
+            background: #1da1f2;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-5px) rotate(5deg);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .forgot-password {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            color: #4e54c8;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        /* Animation for the sliding block content */
+        .sliding-block-content {
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Decorative elements */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .shape-1 {
+            width: 200px;
+            height: 200px;
+            top: -100px;
+            left: -100px;
+        }
+        
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: -75px;
+            right: -75px;
+        }
+        
+        /* Toggle buttons for forms */
+        .form-toggle {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            z-index: 4;
+        }
+        
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn.active {
+            background: white;
+            color: #4e54c8;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                height: auto;
+                min-height: 100vh;
+                border-radius: 0;
+            }
+            
+            .form-container {
+                width: 100%;
+                position: relative;
+                height: auto;
+                padding: 25px 20px;
+                overflow-y: visible;
+            }
+            
+            .sliding-block {
+                display: none;
+            }
+            
+            .form-toggle {
+                position: relative;
+                background: linear-gradient(to right, #4e54c8, #8f94fb);
+                padding: 20px;
+                margin-top: 20px;
+                border-radius: 0 0 20px 20px;
+            }
+            
+            .form {
+                padding: 0;
+            }
+        }
+
+        /* Custom scrollbar for form containers */
+        .form-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .form-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .form-container::-webkit-scrollbar-thumb {
+            background: #4e54c8;
+            border-radius: 10px;
+        }
+        
+        .form-container::-webkit-scrollbar-thumb:hover {
+            background: #3f44a9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="container">
+        <!-- The sliding block that moves from right to left -->
+        <div class="sliding-block">
+            <div class="sliding-block-content">
+                <h2 id="slider-title">Welcome Back!</h2>
+                <p id="slider-text">To keep connected with us please login with your personal info</p>
+                <button type="button" class="sliding-block-btn" id="slider-button">Sign In</button>
+            </div>
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+        </div>
+        <!-- Register Form (on the left) -->
+        <div class="form-container register-container">
+            <div class="form">
+                <h2>Create Account</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regName">Full Name</label>
+                        <input type="text" id="regName" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPhone">Phone Number (Optional)</label>
+                        <input type="tel" id="regPhone">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <button type="submit" class="btn">Register</button>
+                    <div class="social-login">
+                        <div class="social-btn facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </div>
+                        <div class="social-btn google">
+                            <i class="fab fa-google"></i>
+                        </div>
+                        <div class="social-btn twitter">
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Login Form (on the right) -->
+        <div class="form-container login-container">
+            <div class="form">
+                <h2>Sign In</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                    <button type="submit" class="btn">Sign In</button>
+                    <div class="social-login">
+                        <div class="social-btn facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </div>
+                        <div class="social-btn google">
+                            <i class="fab fa-google"></i>
+                        </div>
+                        <div class="social-btn twitter">
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Toggle buttons -->
+        <div class="form-toggle">
+            <button type="button" class="toggle-btn active" id="show-register">Register</button>
+            <button type="button" class="toggle-btn" id="show-login">Sign In</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const sliderBtn = document.getElementById('slider-button');
+        const showRegisterBtn = document.getElementById('show-register');
+        const showLoginBtn = document.getElementById('show-login');
+        const sliderTitle = document.getElementById('slider-title');
+        const sliderText = document.getElementById('slider-text');
+        
+        let isLoginVisible = false;
+        
+        // Slider button functionality
+        sliderBtn.addEventListener('click', () => {
+            if (isLoginVisible) {
+                showRegister();
+            } else {
+                showLogin();
+            }
+        });
+        
+        // Toggle buttons functionality
+        showRegisterBtn.addEventListener('click', showRegister);
+        showLoginBtn.addEventListener('click', showLogin);
+        
+        function showRegister() {
+            container.classList.remove('active');
+            sliderBtn.textContent = 'Sign In';
+            sliderTitle.textContent = 'Welcome Back!';
+            sliderText.textContent = 'To keep connected with us please login with your personal info';
+            isLoginVisible = false;
+            
+            // Update toggle buttons
+            showRegisterBtn.classList.add('active');
+            showLoginBtn.classList.remove('active');
+        }
+        
+        function showLogin() {
+            container.classList.add('active');
+            sliderBtn.textContent = 'Register';
+            sliderTitle.textContent = 'Hello, Friend!';
+            sliderText.textContent = 'Enter your personal details and start your journey with us';
+            isLoginVisible = true;
+            
+            // Update toggle buttons
+            showLoginBtn.classList.add('active');
+            showRegisterBtn.classList.remove('active');
+        }
+        
+        // Form submission
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Registration successful! This is a demo, so no data was actually sent.');
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Login successful! This is a demo, so no data was actually sent.');
+        });
+        
+        // Add animation to form elements on focus
+        const formInputs = document.querySelectorAll('input');
+        
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateX(5px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Adjust form container height on load
+        window.addEventListener('load', function() {
+            const registerForm = document.querySelector('.register-container .form');
+            const registerContainer = document.querySelector('.register-container');
+            
+            if (registerForm.scrollHeight > registerContainer.clientHeight) {
+                registerContainer.style.alignItems = 'flex-start';
+            }
+        });
+    </script>
+</body>
+</html>
